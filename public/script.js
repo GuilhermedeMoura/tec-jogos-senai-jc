@@ -175,7 +175,8 @@ form.addEventListener('submit', async (e) => {
             throw new Error(errorMsg);
         }
 
-        status.innerText = "Jogo enviado com sucesso!";
+        const resultData = await response.json().catch(() => ({}));
+        status.innerText = resultData.message || "Jogo enviado com sucesso! Aguarde a validação de um professor para aparecer no catálogo.";
         status.className = "mt-2 text-center small text-success";
 
         // Reset form
@@ -187,11 +188,12 @@ form.addEventListener('submit', async (e) => {
         schoolSelect.innerHTML = '<option value="">Selecione a cidade primeiro</option>';
         classSelect.innerHTML = '<option value="">Selecione a escola primeiro</option>';
 
-        // Close modal after 2 seconds
+        // Close modal after 3.5 seconds so the student can read the validation notice
         setTimeout(() => {
             const modal = bootstrap.Modal.getInstance(document.getElementById('uploadModal'));
             if (modal) modal.hide();
-        }, 2000);
+            status.innerText = "";
+        }, 3500);
 
         // Reload games list
         await loadGames();

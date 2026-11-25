@@ -239,8 +239,8 @@ app.post('/api/auth/register', rateLimiter(10, 60 * 60 * 1000), async (req, res)
         const email = sanitizeInput(req.body.email, 100).toLowerCase();
         const password = req.body.password;
         
-        if (!username || !name || !email || !password) {
-            return res.status(400).json({ error: 'Todos os campos são obrigatórios.' });
+        if (!username || !name || !email || !password || typeof password !== 'string') {
+            return res.status(400).json({ error: 'Todos os campos são obrigatórios e a senha deve ser texto.' });
         }
         
         if (username.length < 3 || password.length < 6) {
@@ -299,7 +299,7 @@ app.post('/api/auth/login', rateLimiter(30, 60 * 1000), async (req, res) => {
         const username = sanitizeInput(req.body.username, 30).toLowerCase();
         const password = req.body.password;
         
-        if (!username || !password) {
+        if (!username || !password || typeof password !== 'string') {
             return res.status(400).json({ error: 'Usuário e senha são obrigatórios.' });
         }
         
@@ -311,6 +311,10 @@ app.post('/api/auth/login', rateLimiter(30, 60 * 1000), async (req, res) => {
         
         let userDoc = null;
         snap.forEach(d => { userDoc = { id: d.id, ...d.data() }; });
+        
+        if (!userDoc.salt || !userDoc.hash) {
+            return res.status(400).json({ error: 'Esta conta está vinculada ao Google. Faça login usando o botão do Google.' });
+        }
         
         const isValid = verifyPassword(password, userDoc.salt, userDoc.hash);
         if (!isValid) {
@@ -573,6 +577,11 @@ app.post('/api/auth/forgot-password', rateLimiter(10, 15 * 60 * 1000), async (re
         let userDoc = null;
         snap.forEach(d => { userDoc = { id: d.id, ...d.data() }; });
         
+        // Verifica se a conta é do Google (não tem senha)
+        if (!userDoc.salt || !userDoc.hash) {
+            return res.status(400).json({ error: 'Este e-mail está vinculado a uma conta do Google. Faça login usando o botão "Entrar com Google".' });
+        }
+        
         // Limpar tokens antigos desse usuário antes de criar um novo
         try {
             const qOld = query(collection(db, "password_resets"), where("userId", "==", userDoc.id));
@@ -636,7 +645,7 @@ app.post('/api/auth/reset-password', rateLimiter(10, 60 * 1000), async (req, res
         const token = sanitizeInput(req.body.token, 100);
         const newPassword = req.body.newPassword;
         
-        if (!token || !newPassword) {
+        if (!token || !newPassword || typeof newPassword !== 'string') {
             return res.status(400).json({ error: 'Token e nova senha são obrigatórios.' });
         }
         
@@ -680,7 +689,7 @@ app.post('/api/auth/reset-password', rateLimiter(10, 60 * 1000), async (req, res
 // Headers necessários para jogos Unity WebGL e Godot (SharedArrayBuffer)
 app.use('/games', (req, res, next) => {
     res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
-    res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+    res.setHeader("Cross-Origin-Embedder-Policy", "credentialless"); // Permite carregar recursos externos (CDNs, Google Fonts) e mantém o SharedArrayBuffer funcionando
     next();
 });
 
@@ -821,6 +830,25 @@ function convertAbsolutePathsToRelative(dirPath) {
                     if (['.html', '.css', '.js'].includes(ext)) {
                         let content = fs.readFileSync(fullPath, 'utf8');
                         let modified = false;
+
+                        // 1. Corrige problemas comuns de alunos do Windows que usam contrabarra (\) em vez de barra (/)
+                        const originalContent = content;
+                        content = content.replace(/(src|href)\s*=\s*(["'])(.*?)\2/gi, (match, attr, quote, innerPath) => {
+                            if (innerPath && innerPath.includes('\\')) {
+                                return `${attr}=${quote}${innerPath.replace(/\\/g, '/')}${quote}`;
+                            }
+                            return match;
+                        });
+                        content = content.replace(/url\(\s*(["']?)(.*?)\1\s*\)/gi, (match, quote, innerPath) => {
+                            if (innerPath && innerPath.includes('\\')) {
+                                return `url(${quote}${innerPath.replace(/\\/g, '/')}${quote})`;
+                            }
+                            return match;
+                        });
+                        
+                        if (content !== originalContent) {
+                            modified = true;
+                        }
                         
                         // Regex para caminhos em aspas (HTML, JS, CSS)
                         content = content.replace(/(["'`])(\/[^"'`\s]+)\1/g, (match, quote, pathVal) => {
@@ -1563,6 +1591,7 @@ app.post('/upload', rateLimiter(50, 60 * 60 * 1000), authenticateUser, uploadGam
             coverUrl: coverUrl,
             storageUrl: `gs://tec-jogos-senai-jc.firebasestorage.app/games/${gameId}.zip`,
             uploadedToStorage: uploadedToStorage,
+            status: 'pending',
             timestamp: Date.now(),
             createdAt: new Date().toISOString()
         };
@@ -1574,9 +1603,12 @@ app.post('/upload', rateLimiter(50, 60 * 60 * 1000), authenticateUser, uploadGam
         
         // Save with explicit document ID for consistency
         const docRef = await addDoc(collection(db, "games"), newGame);
-        console.log(`[Firestore] Game saved with docId: ${docRef.id}, gameId: ${gameId}`);
+        console.log(`[Firestore] Game saved (pending validation) with docId: ${docRef.id}, gameId: ${gameId}`);
 
-        res.status(200).json({ message: 'Jogo enviado com sucesso!', game: { ...newGame, docId: docRef.id } });
+        res.status(200).json({
+            message: 'Jogo enviado com sucesso! Ele passará pela validação de um professor antes de entrar no catálogo.',
+            game: { ...newGame, docId: docRef.id }
+        });
     } catch (error) {
         if (file) try { fs.unlinkSync(file.path); } catch (_) {}
         if (coverFile) try { fs.unlinkSync(coverFile.path); } catch (_) {}
@@ -1803,6 +1835,7 @@ app.post('/api/games/:gameId/update', rateLimiter(15, 60 * 1000), authenticateUs
 
 app.get('/api/games', async (req, res) => {
     try {
+        const includePending = req.query.includePending === 'true';
         const q = query(collection(db, "games"), orderBy("timestamp", "desc"));
         const snapshot = await getDocs(q);
 
@@ -1837,10 +1870,14 @@ app.get('/api/games', async (req, res) => {
             .filter(r => r.status === 'fulfilled' && r.value !== null)
             .map(r => {
                 const { _firestoreDocId, ...game } = r.value;
-                return game;
-            });
+                return {
+                    ...game,
+                    status: game.status || 'approved'
+                };
+            })
+            .filter(game => includePending || game.status === 'approved');
 
-        console.log(`[API] ${validGames.length}/${rawGames.length} games are valid (${rawGames.length - validGames.length} orphans removed)`);
+        console.log(`[API] ${validGames.length}/${rawGames.length} games returned (includePending=${includePending})`);
         res.json(validGames);
     } catch (error) {
         console.error('[Error] Failed to load games from Firestore:', error.message);
@@ -2469,8 +2506,45 @@ app.post('/api/games/:gameId/rate', rateLimiter(20, 60 * 1000), async (req, res)
     }
 });
 
+// Valida ou altera o status de publicação de um jogo (painel de professores)
+app.patch('/api/games/:gameId/status', rateLimiter(30, 60 * 1000), async (req, res) => {
+    try {
+        const gameId = req.params.gameId;
+        const { status } = req.body;
+
+        if (!['approved', 'pending'].includes(status)) {
+            return res.status(400).json({ error: 'Status inválido. Use "approved" ou "pending".' });
+        }
+
+        const q = query(collection(db, 'games'));
+        const snap = await getDocs(q);
+        let targetDocId = null;
+        snap.forEach(d => {
+            if (d.id === gameId || String(d.data().id) === String(gameId)) targetDocId = d.id;
+        });
+        if (!targetDocId) return res.status(404).json({ error: 'Jogo não encontrado.' });
+
+        const patch = { status };
+        if (status === 'approved') {
+            patch.approvedAt = Date.now();
+        }
+
+        await updateDoc(doc(db, 'games', targetDocId), patch);
+        console.log(`[Validation] Game ${gameId} status changed to: ${status}`);
+        res.json({
+            message: status === 'approved'
+                ? 'Jogo validado e publicado no catálogo!'
+                : 'Jogo movido para pendentes.',
+            status
+        });
+    } catch (err) {
+        console.error('[PATCH game status]', err.message);
+        res.status(500).json({ error: err.message });
+    }
+});
+
 // Edita metadados de um jogo (painel de professores)
-app.patch('/api/games/:gameId', rateLimiter(10, 60 * 1000), async (req, res) => {
+app.patch('/api/games/:gameId', rateLimiter(20, 60 * 1000), async (req, res) => {
     try {
         const gameId = req.params.gameId;
         const allowed = ['title', 'author', 'category', 'studentClass', 'teacher', 'school', 'city'];
@@ -2478,6 +2552,15 @@ app.patch('/api/games/:gameId', rateLimiter(10, 60 * 1000), async (req, res) => 
         for (const key of allowed) {
             if (req.body[key] !== undefined) {
                 patch[key] = sanitizeInput(req.body[key], key === 'school' || key === 'studentClass' ? 100 : 50);
+            }
+        }
+        if (req.body.status !== undefined) {
+            if (!['approved', 'pending'].includes(req.body.status)) {
+                return res.status(400).json({ error: 'Status inválido. Use "approved" ou "pending".' });
+            }
+            patch.status = req.body.status;
+            if (req.body.status === 'approved') {
+                patch.approvedAt = Date.now();
             }
         }
         if (Object.keys(patch).length === 0)

@@ -1,8 +1,17 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- SEO Meta Tags -->
+    <meta name="description"
+        content="Painel de professores do curso Técnico de Jogos Digitais e Desenvolvimento de Sistemas do Senai Jardim Colorado.">
+    <meta name="keywords" content="Senai, Jardim Colorado, Professores, Painel, Jogos, Desenvolvimento, Administração">
+    <meta name="author" content="Senai Jardim Colorado">
+    <meta name="robots" content="noindex, nofollow"> <!-- Prevent indexing of admin/teacher panel -->
+    <meta name="language" content="Portuguese">
+
     <title>Painel dos Professores – Tec Senai JC</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,47 +22,77 @@
     <style>
         /* ── Login Screen ─────────────────────────────────────────── */
         #loginScreen {
-            position: fixed; inset: 0; z-index: 9999;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
             background: radial-gradient(ellipse at 60% 40%, #1a1040 0%, #0d0d1a 70%);
-            display: flex; align-items: center; justify-content: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
+
         .login-card {
-            background: rgba(255,255,255,.04);
-            border: 1px solid rgba(255,255,255,.1);
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .1);
             border-radius: 20px;
             padding: 2.5rem 2.8rem;
-            width: 100%; max-width: 400px;
+            width: 100%;
+            max-width: 400px;
             backdrop-filter: blur(16px);
-            box-shadow: 0 24px 60px rgba(0,0,0,.5);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
         }
-        .login-card h2 { font-size: 1.6rem; font-weight: 800; margin-bottom: .25rem; }
-        .login-card p  { font-size: .85rem; opacity: .5; margin-bottom: 1.75rem; }
+
+        .login-card h2 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: .25rem;
+        }
+
+        .login-card p {
+            font-size: .85rem;
+            opacity: .5;
+            margin-bottom: 1.75rem;
+        }
+
         .login-input {
-            background: rgba(255,255,255,.06) !important;
-            border: 1px solid rgba(255,255,255,.12) !important;
+            background: rgba(255, 255, 255, .06) !important;
+            border: 1px solid rgba(255, 255, 255, .12) !important;
             color: #fff !important;
             border-radius: 10px;
             padding: .7rem 1rem;
         }
-        .login-input::placeholder { opacity: .4; }
+
+        .login-input::placeholder {
+            opacity: .4;
+        }
+
         .login-input:focus {
-            background: rgba(255,255,255,.1) !important;
+            background: rgba(255, 255, 255, .1) !important;
             border-color: #7c4dff !important;
-            box-shadow: 0 0 0 3px rgba(124,77,255,.2) !important;
+            box-shadow: 0 0 0 3px rgba(124, 77, 255, .2) !important;
             outline: none;
         }
+
         .login-btn {
             background: linear-gradient(135deg, #7c4dff, #e040fb);
-            border: none; border-radius: 10px;
-            color: #fff; font-weight: 700;
-            padding: .75rem; font-size: 1rem;
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 700;
+            padding: .75rem;
+            font-size: 1rem;
             transition: opacity .2s, transform .15s;
         }
-        .login-btn:hover { opacity: .88; transform: translateY(-1px); }
+
+        .login-btn:hover {
+            opacity: .88;
+            transform: translateY(-1px);
+        }
+
         #loginError {
             display: none;
-            background: rgba(220,38,38,.15);
-            border: 1px solid rgba(220,38,38,.4);
+            background: rgba(220, 38, 38, .15);
+            border: 1px solid rgba(220, 38, 38, .4);
             border-radius: 8px;
             color: #f87171;
             font-size: .82rem;
@@ -62,506 +101,844 @@
         }
 
         /* ── Admin Panel ──────────────────────────────────────────── */
-        #adminPanel { display: none; }
+        #adminPanel {
+            display: none;
+        }
 
         .admin-card {
-            background: rgba(255,255,255,.04);
-            border: 1px solid rgba(255,255,255,.08);
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .08);
             border-radius: 16px;
             overflow: hidden;
             transition: border-color .2s, transform .2s;
         }
+
         .admin-card:hover {
-            border-color: rgba(124,77,255,.4);
+            border-color: rgba(124, 77, 255, .4);
             transform: translateY(-2px);
         }
+
+        .admin-card.is-pending {
+            border-color: rgba(251, 191, 36, .45);
+            box-shadow: 0 0 0 1px rgba(251, 191, 36, .15);
+        }
+
+        .admin-card.is-pending:hover {
+            border-color: rgba(251, 191, 36, .75);
+        }
+
+        .status-badge {
+            font-size: .65rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 50px;
+            text-transform: uppercase;
+            backdrop-filter: blur(6px);
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, .9);
+            color: #111827;
+        }
+
+        .status-approved {
+            background: rgba(16, 185, 129, .85);
+            color: #ffffff;
+        }
+
+        .btn-preview-cover {
+            position: absolute;
+            right: 8px;
+            bottom: 8px;
+            background: rgba(13, 13, 26, .82);
+            border: 1px solid rgba(255, 255, 255, .2);
+            color: #fff;
+            border-radius: 50px;
+            font-size: .72rem;
+            font-weight: 600;
+            padding: .25rem .7rem;
+            backdrop-filter: blur(6px);
+            transition: background .2s, transform .15s;
+            cursor: pointer;
+        }
+
+        .btn-preview-cover:hover {
+            background: rgba(124, 77, 255, .9);
+            border-color: rgba(255, 255, 255, .35);
+            transform: scale(1.03);
+        }
+
+        .admin-actions-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: .5rem;
+            padding: .75rem 1rem;
+            border-top: 1px solid rgba(255, 255, 255, .06);
+            background: rgba(0, 0, 0, .15);
+        }
+
+        .admin-actions-row {
+            display: flex;
+            gap: .5rem;
+        }
+
+        .btn-approve {
+            width: 100%;
+            font-size: .8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            padding: .48rem .75rem;
+            transition: opacity .2s, transform .15s;
+            cursor: pointer;
+        }
+
+        .btn-approve:hover {
+            opacity: .9;
+            transform: translateY(-1px);
+        }
+
+        .btn-approve:disabled {
+            opacity: .5;
+            cursor: default;
+            transform: none;
+        }
+
+        .btn-unapprove {
+            font-size: .78rem;
+            font-weight: 600;
+            background: rgba(245, 158, 11, .14);
+            border: 1px solid rgba(245, 158, 11, .35);
+            border-radius: 8px;
+            color: #fbbf24;
+            padding: .4rem .65rem;
+            transition: background .2s;
+            cursor: pointer;
+        }
+
+        .btn-unapprove:hover {
+            background: rgba(245, 158, 11, .28);
+        }
+
+        .tab-pill.pending-tab.has-pending {
+            border-color: rgba(245, 158, 11, .55);
+        }
+
+        .tab-pill.pending-tab.active {
+            background: linear-gradient(135deg, rgba(245, 158, 11, .22), rgba(217, 119, 6, .22));
+            border-color: #f59e0b;
+            color: #fff;
+        }
+
         .admin-cover {
-            width: 100%; height: 140px;
+            width: 100%;
+            height: 140px;
             object-fit: cover;
             display: block;
         }
-        .admin-body { padding: 1rem; }
-        .admin-field-label {
-            font-size: .68rem; font-weight: 600;
-            text-transform: uppercase; letter-spacing: .05em;
-            opacity: .45; margin-bottom: .2rem;
+
+        .admin-body {
+            padding: 1rem;
         }
+
+        .admin-field-label {
+            font-size: .68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            opacity: .45;
+            margin-bottom: .2rem;
+        }
+
         .admin-field-value {
-            font-size: .82rem; color: #e0e0e0;
-            background: rgba(255,255,255,.04);
-            border: 1px solid rgba(255,255,255,.08);
+            font-size: .82rem;
+            color: #e0e0e0;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .08);
             border-radius: 7px;
             padding: .3rem .55rem;
-            width: 100%; cursor: pointer;
+            width: 100%;
+            cursor: pointer;
             transition: border-color .15s, background .15s;
         }
+
         .admin-field-value:hover {
-            border-color: rgba(124,77,255,.5);
-            background: rgba(124,77,255,.08);
+            border-color: rgba(124, 77, 255, .5);
+            background: rgba(124, 77, 255, .08);
         }
+
         .admin-field-value:focus {
             outline: none;
             border-color: #7c4dff;
-            background: rgba(124,77,255,.12);
-            box-shadow: 0 0 0 2px rgba(124,77,255,.2);
+            background: rgba(124, 77, 255, .12);
+            box-shadow: 0 0 0 2px rgba(124, 77, 255, .2);
         }
+
         .admin-actions {
-            display: flex; gap: .5rem;
+            display: flex;
+            gap: .5rem;
             padding: .75rem 1rem;
-            border-top: 1px solid rgba(255,255,255,.06);
-            background: rgba(0,0,0,.15);
+            border-top: 1px solid rgba(255, 255, 255, .06);
+            background: rgba(0, 0, 0, .15);
         }
+
         .btn-save {
-            flex: 1; font-size: .78rem; font-weight: 600;
+            flex: 1;
+            font-size: .78rem;
+            font-weight: 600;
             background: linear-gradient(135deg, #7c4dff, #e040fb);
-            border: none; border-radius: 8px; color: #fff;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
             padding: .4rem;
             transition: opacity .2s;
         }
-        .btn-save:hover { opacity: .85; }
-        .btn-save:disabled { opacity: .4; cursor: default; }
+
+        .btn-save:hover {
+            opacity: .85;
+        }
+
+        .btn-save:disabled {
+            opacity: .4;
+            cursor: default;
+        }
+
         .btn-delete {
-            font-size: .78rem; font-weight: 600;
-            background: rgba(220,38,38,.15);
-            border: 1px solid rgba(220,38,38,.3);
-            border-radius: 8px; color: #f87171;
+            font-size: .78rem;
+            font-weight: 600;
+            background: rgba(220, 38, 38, .15);
+            border: 1px solid rgba(220, 38, 38, .3);
+            border-radius: 8px;
+            color: #f87171;
             padding: .4rem .75rem;
             transition: background .2s;
         }
-        .btn-delete:hover { background: rgba(220,38,38,.3); }
+
+        .btn-delete:hover {
+            background: rgba(220, 38, 38, .3);
+        }
 
         .type-badge {
-            font-size: .65rem; font-weight: 700;
-            padding: 2px 8px; border-radius: 50px;
+            font-size: .65rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 50px;
             text-transform: uppercase;
         }
-        .type-game { background: rgba(124,77,255,.2); color: #b39ddb; }
-        .type-site { background: rgba(0,188,212,.15); color: #80deea; }
-        .type-python { background: rgba(248,192,55,.15); color: #f8c037; }
+
+        .type-game {
+            background: rgba(124, 77, 255, .2);
+            color: #b39ddb;
+        }
+
+        .type-site {
+            background: rgba(0, 188, 212, .15);
+            color: #80deea;
+        }
+
+        .type-python {
+            background: rgba(248, 192, 55, .15);
+            color: #f8c037;
+        }
 
         .section-title {
-            font-size: 1.1rem; font-weight: 700;
+            font-size: 1.1rem;
+            font-weight: 700;
             border-left: 3px solid #7c4dff;
-            padding-left: .75rem; margin-bottom: 1.25rem;
+            padding-left: .75rem;
+            margin-bottom: 1.25rem;
         }
 
         .logout-btn {
-            background: rgba(255,255,255,.06);
-            border: 1px solid rgba(255,255,255,.12);
-            color: #fff; border-radius: 8px;
-            font-size: .82rem; padding: .35rem .85rem;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .12);
+            color: #fff;
+            border-radius: 8px;
+            font-size: .82rem;
+            padding: .35rem .85rem;
             transition: background .2s;
         }
-        .logout-btn:hover { background: rgba(255,255,255,.12); }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, .12);
+        }
 
         #toastContainer {
-            position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9000;
-            display: flex; flex-direction: column; gap: .5rem;
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 9000;
+            display: flex;
+            flex-direction: column;
+            gap: .5rem;
         }
+
         .toast-msg {
-            background: rgba(30,30,50,.95);
-            border: 1px solid rgba(255,255,255,.12);
-            border-radius: 10px; padding: .6rem 1.1rem;
-            font-size: .82rem; color: #e0e0e0;
+            background: rgba(30, 30, 50, .95);
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 10px;
+            padding: .6rem 1.1rem;
+            font-size: .82rem;
+            color: #e0e0e0;
             backdrop-filter: blur(10px);
             animation: fadeInUp .25s ease;
         }
-        .toast-msg.success { border-color: rgba(52,211,153,.4); color: #6ee7b7; }
-        .toast-msg.error   { border-color: rgba(248,113,113,.4); color: #fca5a5; }
+
+        .toast-msg.success {
+            border-color: rgba(52, 211, 153, .4);
+            color: #6ee7b7;
+        }
+
+        .toast-msg.error {
+            border-color: rgba(248, 113, 113, .4);
+            color: #fca5a5;
+        }
+
         @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(10px); }
-            to   { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         /* Tab pills */
         .tab-pill {
-            background: rgba(255,255,255,.05);
-            border: 1px solid rgba(255,255,255,.1);
-            border-radius: 10px; color: #ccc;
-            padding: .45rem 1.1rem; font-size: .85rem; font-weight: 600;
-            cursor: pointer; transition: all .2s;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: 10px;
+            color: #ccc;
+            padding: .45rem 1.1rem;
+            font-size: .85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
         }
+
         .tab-pill.active {
             background: linear-gradient(135deg, #7c4dff22, #e040fb22);
-            border-color: #7c4dff; color: #fff;
+            border-color: #7c4dff;
+            color: #fff;
         }
-        .tab-pill:hover:not(.active) { background: rgba(255,255,255,.09); }
+
+        .tab-pill:hover:not(.active) {
+            background: rgba(255, 255, 255, .09);
+        }
     </style>
 </head>
+
 <body>
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!--  LOGIN SCREEN                                              -->
-<!-- ═══════════════════════════════════════════════════════════ -->
-<div id="loginScreen">
-    <div class="login-card">
-        <h2 class="text-white">🎓 Área dos Professores</h2>
-        <p>Acesso restrito – insira suas credenciais</p>
-        <form id="loginForm" novalidate>
-            <div class="mb-3">
-                <label class="form-label text-white-50" style="font-size:.8rem;">Usuário</label>
-                <input type="text" id="loginUser" class="form-control login-input"
-                    placeholder="usuário" autocomplete="username">
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!--  LOGIN SCREEN                                              -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <div id="loginScreen">
+        <div class="login-card">
+            <h2 class="text-white">🎓 Área dos Professores</h2>
+            <p>Acesso restrito – insira suas credenciais</p>
+            <form id="loginForm" novalidate>
+                <div class="mb-3">
+                    <label class="form-label text-white-50" style="font-size:.8rem;">Usuário</label>
+                    <input type="text" id="loginUser" class="form-control login-input" placeholder="usuário"
+                        autocomplete="username">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-white-50" style="font-size:.8rem;">Senha</label>
+                    <div class="position-relative">
+                        <input type="password" id="loginPass" class="form-control login-input" placeholder="••••••••"
+                            autocomplete="current-password">
+                        <button type="button" id="togglePass"
+                            style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:rgba(255,255,255,.4);cursor:pointer;">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn login-btn w-100">Entrar</button>
+                <div id="loginError">❌ Usuário ou senha incorretos.</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!--  ADMIN PANEL                                               -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <div id="adminPanel">
+
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-dark fixed-top glass-nav">
+            <div class="container-fluid px-4">
+                <a class="navbar-brand fw-bold fs-5" href="/">
+                    <span class="text-gradient">Tec Senai</span> JC
+                </a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false"
+                    aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarContent">
+                    <div class="d-flex align-items-center gap-3 ms-auto mt-3 mt-lg-0">
+                        <a href="/" class="nav-link text-light opacity-75"><i class="bi bi-house me-1"></i>Início</a>
+                        <span class="text-white-50" style="font-size:.8rem;">
+                            <i class="bi bi-person-circle me-1"></i>Prof. logado
+                        </span>
+                        <button class="logout-btn" id="logoutBtn">
+                            <i class="bi bi-box-arrow-right me-1"></i>Sair
+                        </button>
+                    </div>
+                </div>
             </div>
-            <div class="mb-3">
-                <label class="form-label text-white-50" style="font-size:.8rem;">Senha</label>
-                <div class="position-relative">
-                    <input type="password" id="loginPass" class="form-control login-input"
-                        placeholder="••••••••" autocomplete="current-password">
-                    <button type="button" id="togglePass"
-                        style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:rgba(255,255,255,.4);cursor:pointer;">
-                        <i class="bi bi-eye"></i>
+        </nav>
+
+        <!-- Main -->
+        <main style="padding-top: 80px;" class="container-fluid px-4 px-md-5 pb-5">
+
+            <!-- Header -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 py-4 mb-3">
+                <div>
+                    <h1 class="fw-bold h3 mb-1">Painel de Administração</h1>
+                    <p class="text-white-50 mb-0" style="font-size:.85rem;">
+                        Valide novos jogos antes de entrarem no catálogo e gerencie jogos e sites enviados pelos alunos.
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2" id="tabBar">
+                    <button class="tab-pill pending-tab" data-tab="pending" id="pendingTabBtn">
+                        <i class="bi bi-hourglass-split me-1"></i>Pendentes
+                        <span class="ms-1 badge bg-warning text-dark rounded-pill" id="pendingCount">0</span>
+                    </button>
+                    <button class="tab-pill active" data-tab="games" id="gamesTabBtn">
+                        <i class="bi bi-joystick me-1"></i>Jogos no Catálogo
+                        <span class="ms-1 badge bg-secondary rounded-pill" id="gamesCount">0</span>
+                    </button>
+                    <button class="tab-pill" data-tab="sites" id="sitesTabBtn">
+                        <i class="bi bi-code-slash me-1"></i>Sites
+                        <span class="ms-1 badge bg-secondary rounded-pill" id="sitesCount">0</span>
                     </button>
                 </div>
             </div>
-            <button type="submit" class="btn login-btn w-100">Entrar</button>
-            <div id="loginError">❌ Usuário ou senha incorretos.</div>
-        </form>
+
+            <!-- Search bar -->
+            <div class="mb-4">
+                <div class="position-relative" style="max-width:360px;">
+                    <i class="bi bi-search position-absolute"
+                        style="left:12px;top:50%;transform:translateY(-50%);opacity:.4;"></i>
+                    <input type="text" id="adminSearch" class="form-control form-control-clean"
+                        placeholder="Buscar por título, aluno ou professor..." style="padding-left:2.2rem;">
+                </div>
+            </div>
+
+            <!-- Cards grid -->
+            <div id="adminGrid" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 g-4">
+                <!-- preenchido via JS -->
+            </div>
+
+            <div id="adminEmpty" class="text-center py-5 d-none">
+                <i class="bi bi-inbox display-2 text-muted"></i>
+                <p class="text-muted mt-3" id="adminEmptyText">Nenhum item encontrado.</p>
+            </div>
+
+            <div id="adminLoading" class="text-center py-5">
+                <div class="spinner-border text-secondary" role="status"></div>
+                <p class="text-muted mt-3">Carregando...</p>
+            </div>
+
+            <!-- Container de Paginação -->
+            <div id="paginationContainer" class="pagination-container"></div>
+        </main>
     </div>
-</div>
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!--  ADMIN PANEL                                               -->
-<!-- ═══════════════════════════════════════════════════════════ -->
-<div id="adminPanel">
+    <!-- Modal de confirmação de exclusão -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-clean">
+                <div class="modal-body p-4 text-center">
+                    <i class="bi bi-trash3 display-4 text-danger mb-3"></i>
+                    <h5 class="fw-bold mb-2">Confirmar exclusão</h5>
+                    <p class="text-white-50 mb-4" id="deleteModalMsg">
+                        Tem certeza que deseja excluir este item? Esta ação não pode ser desfeita.
+                    </p>
+                    <div class="d-flex gap-3 justify-content-center">
+                        <button class="btn btn-outline-light px-4" data-bs-dismiss="modal">Cancelar</button>
+                        <button class="btn btn-danger px-4" id="confirmDeleteBtn">Excluir</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark fixed-top glass-nav">
-        <div class="container-fluid px-4">
-            <a class="navbar-brand fw-bold fs-5" href="/">
-                <span class="text-gradient">Tec Senai</span> JC
-            </a>
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
-                aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarContent">
-                <div class="d-flex align-items-center gap-3 ms-auto mt-3 mt-lg-0">
-                    <a href="/" class="nav-link text-light opacity-75"><i class="bi bi-house me-1"></i>Início</a>
-                    <span class="text-white-50" style="font-size:.8rem;">
-                        <i class="bi bi-person-circle me-1"></i>Prof. logado
-                    </span>
-                    <button class="logout-btn" id="logoutBtn">
-                        <i class="bi bi-box-arrow-right me-1"></i>Sair
+    <!-- Modal para testar jogo antes de validar -->
+    <div class="modal fade" id="playModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-fullscreen">
+            <div class="modal-content bg-black">
+                <div class="modal-header border-0 px-4 py-3 position-absolute w-100"
+                    style="z-index: 10; background: linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, transparent 100%);">
+                    <h5 class="modal-title text-white fw-bold" id="playModalTitle"></h5>
+                    <button type="button" class="btn btn-sm btn-light rounded-pill px-4 shadow-sm"
+                        data-bs-dismiss="modal">
+                        <i class="bi bi-x-lg me-2"></i> Fechar Teste
                     </button>
                 </div>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Main -->
-    <main style="padding-top: 80px;" class="container-fluid px-4 px-md-5 pb-5">
-
-        <!-- Header -->
-        <div class="d-flex align-items-center justify-content-between py-4 mb-3">
-            <div>
-                <h1 class="fw-bold h3 mb-1">Painel de Administração</h1>
-                <p class="text-white-50 mb-0" style="font-size:.85rem;">
-                    Edite ou exclua jogos e sites enviados pelos alunos.
-                </p>
-            </div>
-            <div class="d-flex gap-2" id="tabBar">
-                <button class="tab-pill active" data-tab="games">
-                    <i class="bi bi-joystick me-1"></i>Jogos
-                    <span class="ms-1 badge bg-secondary rounded-pill" id="gamesCount">0</span>
-                </button>
-                <button class="tab-pill" data-tab="sites">
-                    <i class="bi bi-code-slash me-1"></i>Sites
-                    <span class="ms-1 badge bg-secondary rounded-pill" id="sitesCount">0</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Search bar -->
-        <div class="mb-4">
-            <div class="position-relative" style="max-width:360px;">
-                <i class="bi bi-search position-absolute"
-                   style="left:12px;top:50%;transform:translateY(-50%);opacity:.4;"></i>
-                <input type="text" id="adminSearch" class="form-control form-control-clean"
-                    placeholder="Buscar por título ou aluno..." style="padding-left:2.2rem;">
-            </div>
-        </div>
-
-        <!-- Cards grid -->
-        <div id="adminGrid" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 g-4">
-            <!-- preenchido via JS -->
-        </div>
-
-        <div id="adminEmpty" class="text-center py-5 d-none">
-            <i class="bi bi-inbox display-2 text-muted"></i>
-            <p class="text-muted mt-3">Nenhum item encontrado.</p>
-        </div>
-
-        <div id="adminLoading" class="text-center py-5">
-            <div class="spinner-border text-secondary" role="status"></div>
-            <p class="text-muted mt-3">Carregando...</p>
-        </div>
-
-        <!-- Container de Paginação -->
-        <div id="paginationContainer" class="pagination-container"></div>
-    </main>
-</div>
-
-<!-- Modal de confirmação de exclusão -->
-<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content modal-clean">
-            <div class="modal-body p-4 text-center">
-                <i class="bi bi-trash3 display-4 text-danger mb-3"></i>
-                <h5 class="fw-bold mb-2">Confirmar exclusão</h5>
-                <p class="text-white-50 mb-4" id="deleteModalMsg">
-                    Tem certeza que deseja excluir este item? Esta ação não pode ser desfeita.
-                </p>
-                <div class="d-flex gap-3 justify-content-center">
-                    <button class="btn btn-outline-light px-4" data-bs-dismiss="modal">Cancelar</button>
-                    <button class="btn btn-danger px-4" id="confirmDeleteBtn">Excluir</button>
+                <div class="modal-body p-0 d-flex justify-content-center align-items-center bg-black"
+                    style="overflow: hidden; position: relative;">
+                    <iframe id="gameFrame" src="" frameborder="0" class="w-100 h-100"
+                        allow="autoplay; fullscreen; xr-spatial-tracking; execution-while-not-rendered; execution-while-out-of-viewport"
+                        style="border:none;"></iframe>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<!-- Toast container -->
-<div id="toastContainer"></div>
+    <!-- Toast container -->
+    <div id="toastContainer"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-// ── Credenciais ────────────────────────────────────────────────
-const VALID_USER = 'professorsenaijc';
-const VALID_PASS = 'Seduquinho!2025';
-const SESSION_KEY = 'prof_auth_v1';
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ── Credenciais ────────────────────────────────────────────────
+        const VALID_USER = 'professorsenaijc';
+        const VALID_PASS = 'Seduquinho!2025';
+        const SESSION_KEY = 'prof_auth_v1';
 
-// ── Login ──────────────────────────────────────────────────────
-const loginScreen  = document.getElementById('loginScreen');
-const adminPanel   = document.getElementById('adminPanel');
-const loginForm    = document.getElementById('loginForm');
-const loginError   = document.getElementById('loginError');
-const togglePass   = document.getElementById('togglePass');
-const logoutBtn    = document.getElementById('logoutBtn');
+        // ── Login ──────────────────────────────────────────────────────
+        const loginScreen = document.getElementById('loginScreen');
+        const adminPanel = document.getElementById('adminPanel');
+        const loginForm = document.getElementById('loginForm');
+        const loginError = document.getElementById('loginError');
+        const togglePass = document.getElementById('togglePass');
+        const logoutBtn = document.getElementById('logoutBtn');
 
-function showPanel() {
-    loginScreen.style.display = 'none';
-    adminPanel.style.display  = 'block';
-    loadAll();
-}
-
-// Verifica se já está autenticado
-if (sessionStorage.getItem(SESSION_KEY) === '1') showPanel();
-
-loginForm.addEventListener('submit', e => {
-    e.preventDefault();
-    const u = document.getElementById('loginUser').value.trim();
-    const p = document.getElementById('loginPass').value;
-    if (u === VALID_USER && p === VALID_PASS) {
-        sessionStorage.setItem(SESSION_KEY, '1');
-        loginError.style.display = 'none';
-        showPanel();
-    } else {
-        loginError.style.display = 'block';
-        document.getElementById('loginPass').value = '';
-    }
-});
-
-togglePass.addEventListener('click', () => {
-    const inp = document.getElementById('loginPass');
-    const icon = togglePass.querySelector('i');
-    if (inp.type === 'password') {
-        inp.type = 'text';
-        icon.className = 'bi bi-eye-slash';
-    } else {
-        inp.type = 'password';
-        icon.className = 'bi bi-eye';
-    }
-});
-
-logoutBtn.addEventListener('click', () => {
-    sessionStorage.removeItem(SESSION_KEY);
-    location.reload();
-});
-
-// ── Data ───────────────────────────────────────────────────────
-let allItems   = [];   // { ...game/site, _type: 'game'|'site' }
-let activeTab  = 'games';
-let currentPage = 1;
-const itemsPerPage = 8;
-
-const TEACHERS = ['', 'Heberson', 'Guilherme', 'Francisco', 'Patrícia',
-                  'Agenor', 'Cleusa', 'Victor', 'Daniel'];
-const CATEGORIES = ['Ação', 'Puzzle', 'Aventura', 'Plataforma', 'RPG',
-                    'Corrida', 'Tiro', 'Estratégia', 'Esporte', 'Outro'];
-
-async function loadAll() {
-    document.getElementById('adminLoading').classList.remove('d-none');
-    document.getElementById('adminGrid').innerHTML  = '';
-    document.getElementById('adminEmpty').classList.add('d-none');
-    try {
-        const [gRes, sRes] = await Promise.all([
-            fetch('/api/games'), fetch('/api/sites')
-        ]);
-        const games = (await gRes.json()).map(g => ({ ...g, _type: 'game' }));
-        const sites = (await sRes.json()).map(s => ({ ...s, _type: 'site' }));
-        allItems = [...games, ...sites];
-        document.getElementById('gamesCount').textContent = games.length;
-        document.getElementById('sitesCount').textContent = sites.length;
-    } catch (err) {
-        console.error(err);
-        toast('Erro ao carregar dados: ' + err.message, 'error');
-    }
-    document.getElementById('adminLoading').classList.add('d-none');
-    currentPage = 1;
-    renderGrid();
-}
-
-// ── Tabs ───────────────────────────────────────────────────────
-document.getElementById('tabBar').addEventListener('click', e => {
-    const pill = e.target.closest('.tab-pill');
-    if (!pill) return;
-    document.querySelectorAll('.tab-pill').forEach(p => p.classList.remove('active'));
-    pill.classList.add('active');
-    activeTab = pill.dataset.tab;
-    currentPage = 1;
-    renderGrid();
-});
-
-// ── Search ─────────────────────────────────────────────────────
-document.getElementById('adminSearch').addEventListener('input', () => {
-    currentPage = 1;
-    renderGrid();
-});
-
-// ── Render ─────────────────────────────────────────────────────
-function renderGrid() {
-    const q    = document.getElementById('adminSearch').value.toLowerCase();
-    const grid = document.getElementById('adminGrid');
-    grid.innerHTML = '';
-
-    const filtered = allItems.filter(item => {
-        if (activeTab === 'games' && item._type !== 'game') return false;
-        if (activeTab === 'sites' && item._type !== 'site') return false;
-        if (q && !(item.title || '').toLowerCase().includes(q) &&
-                 !(item.author || '').toLowerCase().includes(q) &&
-                 !(item.teacher || '').toLowerCase().includes(q)) return false;
-        return true;
-    });
-
-    document.getElementById('adminEmpty').classList.toggle('d-none', filtered.length > 0);
-
-    const totalPages = Math.ceil(filtered.length / itemsPerPage);
-    if (currentPage > totalPages && totalPages > 0) {
-        currentPage = 1;
-    }
-
-    const start = (currentPage - 1) * itemsPerPage;
-    const end = Math.min(start + itemsPerPage, filtered.length);
-    const paginatedItems = filtered.slice(start, end);
-
-    paginatedItems.forEach(item => {
-        const col = document.createElement('div');
-        col.className = 'col';
-        col.innerHTML = buildCard(item);
-        grid.appendChild(col);
-        attachCardListeners(col, item);
-    });
-
-    renderPagination(filtered.length);
-}
-
-function renderPagination(filteredLength) {
-    const paginationContainer = document.getElementById('paginationContainer');
-    if (!paginationContainer) return;
-    paginationContainer.innerHTML = '';
-
-    const totalPages = Math.ceil(filteredLength / itemsPerPage);
-    if (totalPages <= 1) return;
-
-    // Botão Anterior
-    const prevBtn = document.createElement('button');
-    prevBtn.className = 'pagination-btn';
-    prevBtn.innerHTML = '<i class="bi bi-chevron-left"></i>';
-    prevBtn.disabled = currentPage === 1;
-    prevBtn.addEventListener('click', () => {
-        if (currentPage > 1) {
-            currentPage--;
-            renderGrid();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        function showPanel() {
+            loginScreen.style.display = 'none';
+            adminPanel.style.display = 'block';
+            loadAll();
         }
-    });
-    paginationContainer.appendChild(prevBtn);
 
-    // Numeração de páginas inteligente
-    const range = 1;
-    let showEllipsisBefore = false;
-    let showEllipsisAfter = false;
+        // Verifica se já está autenticado
+        if (sessionStorage.getItem(SESSION_KEY) === '1') showPanel();
 
-    for (let i = 1; i <= totalPages; i++) {
-        if (i === 1 || i === totalPages || (i >= currentPage - range && i <= currentPage + range)) {
-            const pageBtn = document.createElement('button');
-            pageBtn.className = `pagination-btn ${i === currentPage ? 'active' : ''}`;
-            pageBtn.textContent = i;
-            pageBtn.addEventListener('click', () => {
-                currentPage = i;
-                renderGrid();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+        loginForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const u = document.getElementById('loginUser').value.trim();
+            const p = document.getElementById('loginPass').value;
+            if (u === VALID_USER && p === VALID_PASS) {
+                sessionStorage.setItem(SESSION_KEY, '1');
+                loginError.style.display = 'none';
+                showPanel();
+            } else {
+                loginError.style.display = 'block';
+                document.getElementById('loginPass').value = '';
+            }
+        });
+
+        togglePass.addEventListener('click', () => {
+            const inp = document.getElementById('loginPass');
+            const icon = togglePass.querySelector('i');
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                icon.className = 'bi bi-eye-slash';
+            } else {
+                inp.type = 'password';
+                icon.className = 'bi bi-eye';
+            }
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            sessionStorage.removeItem(SESSION_KEY);
+            location.reload();
+        });
+
+        // ── Data ───────────────────────────────────────────────────────
+        let allItems = [];   // { ...game/site, _type: 'game'|'site' }
+        let activeTab = 'games';
+        let currentPage = 1;
+        const itemsPerPage = 8;
+        let isInitialLoad = true;
+        let pendingDeleteAction = null;
+
+        const TEACHERS = ['', 'Heberson', 'Guilherme', 'Francisco', 'Patrícia',
+            'Agenor', 'Cleusa', 'Victor', 'Daniel'];
+        const CATEGORIES = ['Ação', 'Puzzle', 'Aventura', 'Plataforma', 'RPG',
+            'Corrida', 'Tiro', 'Estratégia', 'Esporte', 'Outro'];
+
+        function updateCounts() {
+            const pendingGames = allItems.filter(i => i._type === 'game' && i.status === 'pending');
+            const approvedGames = allItems.filter(i => i._type === 'game' && i.status !== 'pending');
+            const sites = allItems.filter(i => i._type === 'site');
+
+            document.getElementById('pendingCount').textContent = pendingGames.length;
+            document.getElementById('gamesCount').textContent = approvedGames.length;
+            document.getElementById('sitesCount').textContent = sites.length;
+
+            const pendingBtn = document.getElementById('pendingTabBtn');
+            if (pendingBtn) {
+                pendingBtn.classList.toggle('has-pending', pendingGames.length > 0);
+            }
+        }
+
+        function setActiveTab(tab) {
+            activeTab = tab;
+            document.querySelectorAll('.tab-pill').forEach(p => {
+                p.classList.toggle('active', p.dataset.tab === tab);
             });
-            paginationContainer.appendChild(pageBtn);
-        } else if (i < currentPage - range && !showEllipsisBefore) {
-            showEllipsisBefore = true;
-            const ellipsis = document.createElement('span');
-            ellipsis.className = 'pagination-ellipsis';
-            ellipsis.textContent = '...';
-            paginationContainer.appendChild(ellipsis);
-        } else if (i > currentPage + range && !showEllipsisAfter) {
-            showEllipsisAfter = true;
-            const ellipsis = document.createElement('span');
-            ellipsis.className = 'pagination-ellipsis';
-            ellipsis.textContent = '...';
-            paginationContainer.appendChild(ellipsis);
-        }
-    }
-
-    // Botão Próximo
-    const nextBtn = document.createElement('button');
-    nextBtn.className = 'pagination-btn';
-    nextBtn.innerHTML = '<i class="bi bi-chevron-right"></i>';
-    nextBtn.disabled = currentPage === totalPages;
-    nextBtn.addEventListener('click', () => {
-        if (currentPage < totalPages) {
-            currentPage++;
+            currentPage = 1;
             renderGrid();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-    });
-    paginationContainer.appendChild(nextBtn);
-}
 
-function buildCard(item) {
-    const id      = item.docId || item.id;
-    const type    = item._type;
-    const isGame  = type === 'game';
-    const isPy    = item.gameType === 'python';
-    const cover   = item.coverUrl ||
-        `https://source.unsplash.com/400x220/?${encodeURIComponent(item.category || 'game')},game`;
+        async function loadAll() {
+            document.getElementById('adminLoading').classList.remove('d-none');
+            document.getElementById('adminGrid').innerHTML = '';
+            document.getElementById('adminEmpty').classList.add('d-none');
+            try {
+                const [gRes, sRes] = await Promise.all([
+                    fetch('/api/games?includePending=true'), fetch('/api/sites')
+                ]);
+                const games = (await gRes.json()).map(g => ({
+                    ...g,
+                    status: g.status || 'approved',
+                    _type: 'game'
+                }));
+                const sites = (await sRes.json()).map(s => ({ ...s, _type: 'site' }));
+                allItems = [...games, ...sites];
+                updateCounts();
+            } catch (err) {
+                console.error(err);
+                toast('Erro ao carregar dados: ' + err.message, 'error');
+            }
+            document.getElementById('adminLoading').classList.add('d-none');
 
-    const teacherOptions = TEACHERS.map(t =>
-        `<option value="${t}" ${item.teacher === t ? 'selected' : ''}>${t || '– sem professor –'}</option>`
-    ).join('');
+            if (isInitialLoad) {
+                isInitialLoad = false;
+                const hasPending = allItems.some(i => i._type === 'game' && i.status === 'pending');
+                setActiveTab(hasPending ? 'pending' : 'games');
+            } else {
+                currentPage = 1;
+                renderGrid();
+            }
+        }
 
-    const categoryOptions = CATEGORIES.map(c =>
-        `<option value="${c}" ${item.category === c ? 'selected' : ''}>${c}</option>`
-    ).join('');
+        // ── Play Modal cleanup ─────────────────────────────────────────
+        const playModalEl = document.getElementById('playModal');
+        if (playModalEl) {
+            playModalEl.addEventListener('hidden.bs.modal', () => {
+                document.getElementById('gameFrame').src = '';
+            });
+        }
 
-    const typeBadge = isPy
-        ? '<span class="type-badge type-python">🐍 Python</span>'
-        : isGame
-            ? '<span class="type-badge type-game">🎮 Jogo</span>'
-            : '<span class="type-badge type-site">🌐 Site</span>';
+        function previewGame(item) {
+            if (item.gameType === 'python') {
+                window.open(item.url, '_blank', 'noopener');
+                return;
+            }
+            const gameFrame = document.getElementById('gameFrame');
+            const modalTitle = document.getElementById('playModalTitle');
+            if (modalTitle) modalTitle.textContent = `Testando: ${item.title || 'Jogo'}`;
+            if (gameFrame) gameFrame.src = item.url;
+            const modal = new bootstrap.Modal(playModalEl);
+            modal.show();
+        }
 
-    return `
-    <div class="admin-card" data-id="${id}" data-type="${type}">
+        // ── Delete Modal centralized confirm handler ───────────────────
+        const deleteModalEl = document.getElementById('deleteModal');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+        confirmDeleteBtn.addEventListener('click', async () => {
+            if (!pendingDeleteAction) return;
+            const action = pendingDeleteAction;
+            pendingDeleteAction = null;
+            const modal = bootstrap.Modal.getInstance(deleteModalEl);
+            if (modal) modal.hide();
+            await action();
+        });
+        deleteModalEl.addEventListener('hidden.bs.modal', () => {
+            pendingDeleteAction = null;
+        });
+
+        // ── Tabs ───────────────────────────────────────────────────────
+        document.getElementById('tabBar').addEventListener('click', e => {
+            const pill = e.target.closest('.tab-pill');
+            if (!pill) return;
+            setActiveTab(pill.dataset.tab);
+        });
+
+        // ── Search ─────────────────────────────────────────────────────
+        document.getElementById('adminSearch').addEventListener('input', () => {
+            currentPage = 1;
+            renderGrid();
+        });
+
+        // ── Render ─────────────────────────────────────────────────────
+        function renderGrid() {
+            const q = document.getElementById('adminSearch').value.toLowerCase();
+            const grid = document.getElementById('adminGrid');
+            grid.innerHTML = '';
+
+            const filtered = allItems.filter(item => {
+                if (activeTab === 'pending' && !(item._type === 'game' && item.status === 'pending')) return false;
+                if (activeTab === 'games' && !(item._type === 'game' && item.status !== 'pending')) return false;
+                if (activeTab === 'sites' && item._type !== 'site') return false;
+                if (q && !(item.title || '').toLowerCase().includes(q) &&
+                    !(item.author || '').toLowerCase().includes(q) &&
+                    !(item.teacher || '').toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            const emptyEl = document.getElementById('adminEmpty');
+            const emptyTextEl = document.getElementById('adminEmptyText');
+            emptyEl.classList.toggle('d-none', filtered.length > 0);
+            if (filtered.length === 0 && emptyTextEl) {
+                if (!q && activeTab === 'pending') {
+                    emptyTextEl.textContent = 'Nenhum jogo aguardando validação no momento.';
+                } else {
+                    emptyTextEl.textContent = 'Nenhum item encontrado.';
+                }
+            }
+
+            const totalPages = Math.ceil(filtered.length / itemsPerPage);
+            if (currentPage > totalPages && totalPages > 0) {
+                currentPage = 1;
+            }
+
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = Math.min(start + itemsPerPage, filtered.length);
+            const paginatedItems = filtered.slice(start, end);
+
+            paginatedItems.forEach(item => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                col.innerHTML = buildCard(item);
+                grid.appendChild(col);
+                attachCardListeners(col, item);
+            });
+
+            renderPagination(filtered.length);
+        }
+
+        function renderPagination(filteredLength) {
+            const paginationContainer = document.getElementById('paginationContainer');
+            if (!paginationContainer) return;
+            paginationContainer.innerHTML = '';
+
+            const totalPages = Math.ceil(filteredLength / itemsPerPage);
+            if (totalPages <= 1) return;
+
+            // Botão Anterior
+            const prevBtn = document.createElement('button');
+            prevBtn.className = 'pagination-btn';
+            prevBtn.innerHTML = '<i class="bi bi-chevron-left"></i>';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderGrid();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+            paginationContainer.appendChild(prevBtn);
+
+            // Numeração de páginas inteligente
+            const range = 1;
+            let showEllipsisBefore = false;
+            let showEllipsisAfter = false;
+
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - range && i <= currentPage + range)) {
+                    const pageBtn = document.createElement('button');
+                    pageBtn.className = `pagination-btn ${i === currentPage ? 'active' : ''}`;
+                    pageBtn.textContent = i;
+                    pageBtn.addEventListener('click', () => {
+                        currentPage = i;
+                        renderGrid();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    });
+                    paginationContainer.appendChild(pageBtn);
+                } else if (i < currentPage - range && !showEllipsisBefore) {
+                    showEllipsisBefore = true;
+                    const ellipsis = document.createElement('span');
+                    ellipsis.className = 'pagination-ellipsis';
+                    ellipsis.textContent = '...';
+                    paginationContainer.appendChild(ellipsis);
+                } else if (i > currentPage + range && !showEllipsisAfter) {
+                    showEllipsisAfter = true;
+                    const ellipsis = document.createElement('span');
+                    ellipsis.className = 'pagination-ellipsis';
+                    ellipsis.textContent = '...';
+                    paginationContainer.appendChild(ellipsis);
+                }
+            }
+
+            // Botão Próximo
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'pagination-btn';
+            nextBtn.innerHTML = '<i class="bi bi-chevron-right"></i>';
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.addEventListener('click', () => {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderGrid();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+            paginationContainer.appendChild(nextBtn);
+        }
+
+        function buildCard(item) {
+            const id = item.docId || item.id;
+            const type = item._type;
+            const isGame = type === 'game';
+            const isPending = isGame && item.status === 'pending';
+            const isPy = item.gameType === 'python';
+            const cover = item.coverUrl ||
+                `https://source.unsplash.com/400x220/?${encodeURIComponent(item.category || 'game')},game`;
+
+            const teacherOptions = TEACHERS.map(t =>
+                `<option value="${t}" ${item.teacher === t ? 'selected' : ''}>${t || '– sem professor –'}</option>`
+            ).join('');
+
+            const categoryOptions = CATEGORIES.map(c =>
+                `<option value="${c}" ${item.category === c ? 'selected' : ''}>${c}</option>`
+            ).join('');
+
+            const typeBadge = isPy
+                ? '<span class="type-badge type-python">🐍 Python</span>'
+                : isGame
+                    ? '<span class="type-badge type-game">🎮 Jogo</span>'
+                    : '<span class="type-badge type-site">🌐 Site</span>';
+
+            const statusBadge = isGame
+                ? isPending
+                    ? '<span class="status-badge status-pending"><i class="bi bi-hourglass-split me-1"></i>Pendente</span>'
+                    : '<span class="status-badge status-approved"><i class="bi bi-check-circle-fill me-1"></i>No Catálogo</span>'
+                : '';
+
+            const previewBtnHtml = isGame
+                ? `<button type="button" class="btn-preview-cover" data-id="${id}" title="Testar jogo antes de validar">
+                        <i class="bi bi-play-fill me-1"></i>Testar
+                   </button>`
+                : '';
+
+            const approveRowHtml = isPending
+                ? `<button type="button" class="btn-approve" data-id="${id}">
+                        <i class="bi bi-check-circle-fill me-1"></i>Aprovar para o Catálogo
+                   </button>`
+                : '';
+
+            const unapproveBtnHtml = isGame && !isPending
+                ? `<button type="button" class="btn-unapprove" data-id="${id}" title="Remover do catálogo (voltar para pendente)">
+                        <i class="bi bi-eye-slash"></i>
+                   </button>`
+                : '';
+
+            return `
+    <div class="admin-card ${isPending ? 'is-pending' : ''}" data-id="${id}" data-type="${type}">
         <div class="position-relative">
             <img src="${cover}" class="admin-cover"
                  onerror="this.src='https://via.placeholder.com/400x140?text=${encodeURIComponent(item.title || 'Sem título')}'">
             <div style="position:absolute;top:8px;left:8px;">${typeBadge}</div>
+            ${statusBadge ? `<div style="position:absolute;top:8px;right:8px;">${statusBadge}</div>` : ''}
+            ${previewBtnHtml}
         </div>
         <div class="admin-body">
             <div class="mb-2">
@@ -593,123 +970,206 @@ function buildCard(item) {
                        value="${escHtml(item.school || '')}" placeholder="Nome da escola">
             </div>
         </div>
-        <div class="admin-actions">
-            <button class="btn-save" data-id="${id}" data-type="${type}" disabled>
-                <i class="bi bi-check2-circle me-1"></i>Salvar
-            </button>
-            <button class="btn-delete" data-id="${id}" data-type="${type}" title="Excluir">
-                <i class="bi bi-trash3"></i>
-            </button>
+        <div class="admin-actions-wrap">
+            ${approveRowHtml}
+            <div class="admin-actions-row">
+                <button class="btn-save" data-id="${id}" data-type="${type}" disabled>
+                    <i class="bi bi-check2-circle me-1"></i>Salvar
+                </button>
+                ${unapproveBtnHtml}
+                <button class="btn-delete" data-id="${id}" data-type="${type}" title="${isPending ? 'Reprovar e excluir' : 'Excluir'}">
+                    <i class="bi bi-trash3"></i>
+                </button>
+            </div>
         </div>
     </div>`;
-}
-
-function attachCardListeners(col, item) {
-    const card    = col.querySelector('.admin-card');
-    const saveBtn = col.querySelector('.btn-save');
-    const delBtn  = col.querySelector('.btn-delete');
-    const fields  = col.querySelectorAll('.admin-field-value');
-
-    // Habilita botão Salvar quando qualquer campo muda
-    fields.forEach(f => {
-        f.addEventListener('input',  () => saveBtn.disabled = false);
-        f.addEventListener('change', () => saveBtn.disabled = false);
-    });
-
-    // Salvar
-    saveBtn.addEventListener('click', async () => {
-        const id   = saveBtn.dataset.id;
-        const type = saveBtn.dataset.type;
-        const patch = {};
-        fields.forEach(f => { patch[f.dataset.field] = f.value; });
-
-        saveBtn.disabled = true;
-        saveBtn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Salvando...';
-
-        const endpoint = type === 'game'
-            ? `/api/games/${id}`
-            : `/api/sites/${id}`;
-
-        try {
-            const res = await fetch(endpoint, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(patch)
-            });
-            if (!res.ok) throw new Error((await res.json()).error || res.statusText);
-
-            // Atualiza item local
-            const idx = allItems.findIndex(i => (i.docId || i.id) === id);
-            if (idx !== -1) Object.assign(allItems[idx], patch);
-
-            toast('✅ Alterações salvas com sucesso!', 'success');
-        } catch (err) {
-            toast('❌ Erro ao salvar: ' + err.message, 'error');
-            saveBtn.disabled = false;
         }
-        saveBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i>Salvar';
-    });
 
-    // Excluir
-    delBtn.addEventListener('click', () => {
-        const id   = delBtn.dataset.id;
-        const type = delBtn.dataset.type;
-        const name = col.querySelector('[data-field="title"]').value || id;
+        function attachCardListeners(col, item) {
+            const saveBtn = col.querySelector('.btn-save');
+            const delBtn = col.querySelector('.btn-delete');
+            const approveBtn = col.querySelector('.btn-approve');
+            const unapproveBtn = col.querySelector('.btn-unapprove');
+            const previewBtn = col.querySelector('.btn-preview-cover');
+            const fields = col.querySelectorAll('.admin-field-value');
 
-        document.getElementById('deleteModalMsg').textContent =
-            `Excluir "${name}"? Esta ação não pode ser desfeita.`;
-
-        const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
-        modal.show();
-
-        const confirmBtn = document.getElementById('confirmDeleteBtn');
-        const handler = async () => {
-            confirmBtn.removeEventListener('click', handler);
-            modal.hide();
-
-            const endpoint = type === 'game'
-                ? `/api/games/${id}`
-                : `/api/sites/${id}`;
-
-            try {
-                const res = await fetch(endpoint, { method: 'DELETE' });
-                if (!res.ok) throw new Error((await res.json()).error || res.statusText);
-                allItems = allItems.filter(i => (i.docId || i.id) !== id);
-                document.getElementById('gamesCount').textContent =
-                    allItems.filter(i => i._type === 'game').length;
-                document.getElementById('sitesCount').textContent =
-                    allItems.filter(i => i._type === 'site').length;
-                col.style.transition = 'opacity .3s, transform .3s';
-                col.style.opacity    = '0';
-                col.style.transform  = 'scale(.95)';
-                setTimeout(() => { col.remove(); renderGrid(); }, 320);
-                toast('🗑️ Item excluído com sucesso!', 'success');
-            } catch (err) {
-                toast('❌ Erro ao excluir: ' + err.message, 'error');
+            // Testar jogo
+            if (previewBtn) {
+                previewBtn.addEventListener('click', () => previewGame(item));
             }
-        };
-        confirmBtn.addEventListener('click', handler);
-    });
-}
 
-// ── Toast ──────────────────────────────────────────────────────
-function toast(msg, type = '') {
-    const el = document.createElement('div');
-    el.className = `toast-msg ${type}`;
-    el.textContent = msg;
-    document.getElementById('toastContainer').appendChild(el);
-    setTimeout(() => {
-        el.style.transition = 'opacity .3s';
-        el.style.opacity    = '0';
-        setTimeout(() => el.remove(), 320);
-    }, 3500);
-}
+            // Habilita botão Salvar quando qualquer campo muda
+            fields.forEach(f => {
+                f.addEventListener('input', () => saveBtn.disabled = false);
+                f.addEventListener('change', () => saveBtn.disabled = false);
+            });
 
-// ── Util ───────────────────────────────────────────────────────
-function escHtml(str) {
-    return (str || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;')
-                      .replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
-</script>
+            // Aprovar jogo pendente para entrar no catálogo
+            if (approveBtn) {
+                approveBtn.addEventListener('click', async () => {
+                    const id = approveBtn.dataset.id;
+                    approveBtn.disabled = true;
+                    approveBtn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Validando...';
+
+                    try {
+                        let res;
+                        const patch = {};
+                        if (!saveBtn.disabled) {
+                            fields.forEach(f => { patch[f.dataset.field] = f.value; });
+                            patch.status = 'approved';
+                            res = await fetch(`/api/games/${id}`, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(patch)
+                            });
+                        } else {
+                            res = await fetch(`/api/games/${id}/status`, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ status: 'approved' })
+                            });
+                        }
+
+                        if (!res.ok) throw new Error((await res.json()).error || res.statusText);
+
+                        const idx = allItems.findIndex(i => (i.docId || i.id) === id);
+                        if (idx !== -1) {
+                            Object.assign(allItems[idx], patch, { status: 'approved' });
+                        }
+                        updateCounts();
+
+                        col.style.transition = 'opacity .3s, transform .3s';
+                        col.style.opacity = '0';
+                        col.style.transform = 'scale(.95)';
+                        setTimeout(() => renderGrid(), 300);
+                        toast('✅ Jogo validado e publicado no catálogo!', 'success');
+                    } catch (err) {
+                        toast('❌ Erro ao validar jogo: ' + err.message, 'error');
+                        approveBtn.disabled = false;
+                        approveBtn.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Aprovar para o Catálogo';
+                    }
+                });
+            }
+
+            // Voltar jogo aprovado para pendente (ocultar do catálogo)
+            if (unapproveBtn) {
+                unapproveBtn.addEventListener('click', async () => {
+                    const id = unapproveBtn.dataset.id;
+                    unapproveBtn.disabled = true;
+
+                    try {
+                        const res = await fetch(`/api/games/${id}/status`, {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ status: 'pending' })
+                        });
+                        if (!res.ok) throw new Error((await res.json()).error || res.statusText);
+
+                        const idx = allItems.findIndex(i => (i.docId || i.id) === id);
+                        if (idx !== -1) allItems[idx].status = 'pending';
+                        updateCounts();
+
+                        col.style.transition = 'opacity .3s, transform .3s';
+                        col.style.opacity = '0';
+                        col.style.transform = 'scale(.95)';
+                        setTimeout(() => renderGrid(), 300);
+                        toast('⏳ Jogo removido do catálogo e movido para pendentes.', 'success');
+                    } catch (err) {
+                        toast('❌ Erro ao alterar status: ' + err.message, 'error');
+                        unapproveBtn.disabled = false;
+                    }
+                });
+            }
+
+            // Salvar
+            saveBtn.addEventListener('click', async () => {
+                const id = saveBtn.dataset.id;
+                const type = saveBtn.dataset.type;
+                const patch = {};
+                fields.forEach(f => { patch[f.dataset.field] = f.value; });
+
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Salvando...';
+
+                const endpoint = type === 'game'
+                    ? `/api/games/${id}`
+                    : `/api/sites/${id}`;
+
+                try {
+                    const res = await fetch(endpoint, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(patch)
+                    });
+                    if (!res.ok) throw new Error((await res.json()).error || res.statusText);
+
+                    // Atualiza item local
+                    const idx = allItems.findIndex(i => (i.docId || i.id) === id);
+                    if (idx !== -1) Object.assign(allItems[idx], patch);
+
+                    toast('✅ Alterações salvas com sucesso!', 'success');
+                } catch (err) {
+                    toast('❌ Erro ao salvar: ' + err.message, 'error');
+                    saveBtn.disabled = false;
+                }
+                saveBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i>Salvar';
+            });
+
+            // Excluir / Reprovar
+            delBtn.addEventListener('click', () => {
+                const id = delBtn.dataset.id;
+                const type = delBtn.dataset.type;
+                const name = col.querySelector('[data-field="title"]').value || id;
+                const isPending = type === 'game' && item.status === 'pending';
+
+                document.getElementById('deleteModalMsg').textContent = isPending
+                    ? `Reprovar e excluir "${name}"? O jogo será removido permanentemente.`
+                    : `Excluir "${name}"? Esta ação não pode ser desfeita.`;
+
+                pendingDeleteAction = async () => {
+                    const endpoint = type === 'game'
+                        ? `/api/games/${id}`
+                        : `/api/sites/${id}`;
+
+                    try {
+                        const res = await fetch(endpoint, { method: 'DELETE' });
+                        if (!res.ok) throw new Error((await res.json()).error || res.statusText);
+                        allItems = allItems.filter(i => (i.docId || i.id) !== id);
+                        updateCounts();
+                        col.style.transition = 'opacity .3s, transform .3s';
+                        col.style.opacity = '0';
+                        col.style.transform = 'scale(.95)';
+                        setTimeout(() => { col.remove(); renderGrid(); }, 320);
+                        toast(isPending ? '🗑️ Jogo reprovado e excluído!' : '🗑️ Item excluído com sucesso!', 'success');
+                    } catch (err) {
+                        toast('❌ Erro ao excluir: ' + err.message, 'error');
+                    }
+                };
+
+                const modal = new bootstrap.Modal(deleteModalEl);
+                modal.show();
+            });
+        }
+
+        // ── Toast ──────────────────────────────────────────────────────
+        function toast(msg, type = '') {
+            const el = document.createElement('div');
+            el.className = `toast-msg ${type}`;
+            el.textContent = msg;
+            document.getElementById('toastContainer').appendChild(el);
+            setTimeout(() => {
+                el.style.transition = 'opacity .3s';
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 320);
+            }, 3500);
+        }
+
+        // ── Util ───────────────────────────────────────────────────────
+        function escHtml(str) {
+            return (str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+    </script>
 </body>
+
 </html>

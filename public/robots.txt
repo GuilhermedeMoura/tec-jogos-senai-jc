@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tec-jogos-senai-jc.onrender.com/sitemap.xml
